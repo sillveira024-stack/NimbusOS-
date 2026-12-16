@@ -42,6 +42,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Alinhar Java e Kotlin em JVM 17
+        working-directory: NimbusOS-Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          block = """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          """
+          if "compileOptions" not in s:
+              s = s.replace("\\n}", block + "\\n}", 1)
+          if "kotlinOptions" not in s:
+              s = s.replace("\\n}", "\\n    kotlinOptions {\\n        jvmTarget = \"17\"\\n    }\\n}", 1)
+          p.write_text(s)
+          print(s)
+          PY
+
       - name: Verificar estrutura do projeto
         working-directory: NimbusOS-Android
         run: |
