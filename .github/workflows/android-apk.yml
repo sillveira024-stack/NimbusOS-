@@ -56,9 +56,9 @@ jobs:
               }
           """
           if "compileOptions" not in s:
-              s = s.replace("\\n}", block + "\\n}", 1)
+              s = s.replace("\n}", block + "\n}", 1)
           if "kotlinOptions" not in s:
-              s = s.replace("\\n}", "\\n    kotlinOptions {\\n        jvmTarget = \"17\"\\n    }\\n}", 1)
+              s = s.replace("\n}", "\n    kotlinOptions {\n        jvmTarget = \"17\"\n    }\n}", 1)
           p.write_text(s)
           print(s)
           PY
