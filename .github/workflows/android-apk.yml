@@ -47,18 +47,22 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("app/build.gradle.kts")
           s = p.read_text()
-          block = """
+          config = """
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
               }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
           """
           if "compileOptions" not in s:
-              s = s.replace("\n}", block + "\n}", 1)
-          if "kotlinOptions" not in s:
-              s = s.replace("\n}", "\n    kotlinOptions {\n        jvmTarget = \"17\"\n    }\n}", 1)
+              s, count = re.subn(r"(android\\s*\\{)", r"\\1" + config, s, count=1)
+              if count != 1:
+                  raise SystemExit("Não foi possível localizar o bloco android {")
           p.write_text(s)
           print(s)
           PY
