@@ -47,7 +47,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("app/build.gradle.kts")
           s = p.read_text()
           config = """
@@ -60,9 +59,9 @@ jobs:
               }
           """
           if "compileOptions" not in s:
-              s, count = re.subn(r"(android\\s*\\{)", r"\\1" + config, s, count=1)
-              if count != 1:
-                  raise SystemExit("Não foi possível localizar o bloco android {")
+              if "android {" not in s:
+                  raise SystemExit("Bloco android { não encontrado")
+              s = s.replace("android {", "android {" + config, 1)
           p.write_text(s)
           print(s)
           PY
