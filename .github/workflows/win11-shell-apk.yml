@@ -55,6 +55,12 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Ativar AndroidX apenas na pasta temporária de build
+        working-directory: Win11Shell-build
+        run: |
+          printf '\nandroid.useAndroidX=true\n' >> gradle.properties
+          cat gradle.properties
+
       - name: Configurar Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
