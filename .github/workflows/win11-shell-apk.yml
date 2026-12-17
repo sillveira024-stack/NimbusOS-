@@ -66,6 +66,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Inspecionar trecho Kotlin com erro
+        working-directory: Win11Shell-build
+        run: |
+          echo "Trecho original extraído (linhas 138 a 158):"
+          nl -ba app/src/main/java/com/exemplo/win11shell/MainActivity.kt | sed -n '138,158p'
+
       - name: Compilar APK de depuração
         working-directory: Win11Shell-build
         run: gradle --no-daemon --stacktrace assembleDebug
