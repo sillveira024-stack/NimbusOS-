@@ -1,0 +1,68 @@
+name: Win11 Shell APK (arquivo original)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "win11-shell-android-10mb.zip"
+      - ".github/workflows/win11-shell-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Verificar ZIP original
+        run: |
+          test -s win11-shell-android-10mb.zip
+          unzip -t win11-shell-android-10mb.zip
+
+      - name: Extrair sem alterar o ZIP
+        run: |
+          mkdir -p Win11Shell-build
+          unzip -q win11-shell-android-10mb.zip -d Win11Shell-build
+          test -f Win11Shell-build/app/build.gradle.kts
+          test -f Win11Shell-build/settings.gradle.kts
+          test -f Win11Shell-build/gradlew
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar SDK Android 34
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Configurar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK de depuração
+        working-directory: Win11Shell-build
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Validar APK
+        run: |
+          test -s Win11Shell-build/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh Win11Shell-build/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win11-Shell-debug-APK
+          path: Win11Shell-build/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
